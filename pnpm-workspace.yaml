@@ -1,0 +1,15 @@
+packages:
+  - client
+  - server
+
+# Electron Forge cannot package pnpm's symlinked layout.
+nodeLinker: hoisted
+
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  prisma: true
+  "@prisma/engines": true
+  "@prisma/client": true
+  "@swc/core": true
+  esbuild: true

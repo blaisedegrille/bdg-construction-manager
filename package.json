@@ -1,0 +1,25 @@
+{
+  "name": "bdg-construction-manager",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "setup": "pnpm install && pnpm db:up && pnpm --filter @bdg/server db:deploy",
+    "db:up": "docker compose up -d --wait",
+    "dev": "pnpm --parallel --stream --filter @bdg/server --filter @bdg/client dev",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

@@ -6,7 +6,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | # | Branch | Deliverable | Status |
 |---|--------|--------------|--------|
 | 0 | `feat/00-agentic-infra` | Plan, decision records, skills | done |
-| 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | pending |
+| 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | in-progress |
 | 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | pending |
 | 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | pending |
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | pending |
@@ -25,18 +25,18 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 
 ### 1 — scaffolding
 
-- [ ] `docker compose up -d` starts Postgres with a persistent volume
-- [ ] `pnpm --filter @bdg/server dev` serves `GET /api/health` → `{"status":"ok"}`
-- [ ] Baseline Prisma migration applies cleanly: User, Project, ProjectMember, Contractor
-- [ ] Data survives `docker compose down && docker compose up -d`
-- [ ] `pnpm --filter @bdg/client dev` opens a security-hardened Electron window
+- [x] `docker compose up -d` starts Postgres with a persistent volume
+- [x] `pnpm --filter @bdg/server dev` serves `GET /api/health` → `{"status":"ok"}`
+- [x] Baseline Prisma migration applies cleanly: User, Project, ProjectMember, Contractor
+- [x] Data survives `docker compose down && docker compose up -d`
+- [x] `pnpm --filter @bdg/client dev` opens a security-hardened Electron window
       (contextIsolation, sandbox, no nodeIntegration, CSP)
-- [ ] Client renders an API-unreachable screen when the API is down, connects when it is up
-- [ ] RTK Query base API + Redux store + MUI theme (light/dark) wired, Hungarian i18n setup
-- [ ] Integration tests refuse to run on a database not named `*_test` (ADR-0005)
+- [x] Client renders an API-unreachable screen when the API is down, connects when it is up
+- [x] RTK Query base API + Redux store + MUI theme (light/dark) wired, Hungarian i18n setup
+- [x] Integration tests refuse to run on a database not named `*_test` (ADR-0005)
 - [ ] CI on GitHub Actions: lint + typecheck + build + API integration tests (with a
       Postgres service) green
-- [ ] README quickstart: full stack from one documented command sequence
+- [x] README quickstart: full stack from one documented command sequence
 
 ### 2 — authentication and app shell
 
