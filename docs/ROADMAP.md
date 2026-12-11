@@ -6,7 +6,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | # | Branch | Deliverable | Status |
 |---|--------|--------------|--------|
 | 0 | `feat/00-agentic-infra` | Plan, decision records, skills | done |
-| 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | in-progress |
+| 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | done |
 | 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | pending |
 | 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | pending |
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | pending |
@@ -23,7 +23,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] `docs/EXECUTION-PLAN.md`, this roadmap, ADRs 0001–0006
 - [x] PR template; original `plan/` documents untouched
 
-### 1 — scaffolding
+### 1 — scaffolding — done
 
 - [x] `docker compose up -d` starts Postgres with a persistent volume
 - [x] `pnpm --filter @bdg/server dev` serves `GET /api/health` → `{"status":"ok"}`
@@ -34,7 +34,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] Client renders an API-unreachable screen when the API is down, connects when it is up
 - [x] RTK Query base API + Redux store + MUI theme (light/dark) wired, Hungarian i18n setup
 - [x] Integration tests refuse to run on a database not named `*_test` (ADR-0005)
-- [ ] CI on GitHub Actions: lint + typecheck + build + API integration tests (with a
+- [x] CI on GitHub Actions: lint + typecheck + build + API integration tests (with a
       Postgres service) green
 - [x] README quickstart: full stack from one documented command sequence
 
