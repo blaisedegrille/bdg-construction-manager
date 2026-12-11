@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+.vite/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+server/src/generated/
+backups/
+.claude/settings.local.json
