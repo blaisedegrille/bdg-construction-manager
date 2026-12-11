@@ -1,0 +1,98 @@
+# Roadmap
+
+Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. Status:
+`pending` / `in-progress` / `done`. **Every feature PR sets its own entry to `done`.**
+
+| # | Branch | Deliverable | Status |
+|---|--------|--------------|--------|
+| 0 | `feat/00-agentic-infra` | Plan, decision records, skills | done |
+| 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | pending |
+| 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | pending |
+| 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | pending |
+| 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | pending |
+| 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | pending |
+| 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | pending |
+| 7 | `feat/07-documents` | Attachments, file storage, export | pending |
+| 8 | `feat/08-polish-release` | Search/filters, keyboard/contrast, packaging, versioning | pending |
+
+## Acceptance criteria
+
+### 0 — plan and infrastructure — done
+
+- [x] `.claude/skills/`: feature-workflow, stack, migrations, conventions
+- [x] `docs/EXECUTION-PLAN.md`, this roadmap, ADRs 0001–0006
+- [x] PR template; original `plan/` documents untouched
+
+### 1 — scaffolding
+
+- [ ] `docker compose up -d` starts Postgres with a persistent volume
+- [ ] `pnpm --filter @bdg/server dev` serves `GET /api/health` → `{"status":"ok"}`
+- [ ] Baseline Prisma migration applies cleanly: User, Project, ProjectMember, Contractor
+- [ ] Data survives `docker compose down && docker compose up -d`
+- [ ] `pnpm --filter @bdg/client dev` opens a security-hardened Electron window
+      (contextIsolation, sandbox, no nodeIntegration, CSP)
+- [ ] Client renders an API-unreachable screen when the API is down, connects when it is up
+- [ ] RTK Query base API + Redux store + MUI theme (light/dark) wired, Hungarian i18n setup
+- [ ] Integration tests refuse to run on a database not named `*_test` (ADR-0005)
+- [ ] CI on GitHub Actions: lint + typecheck + build + API integration tests (with a
+      Postgres service) green
+- [ ] README quickstart: full stack from one documented command sequence
+
+### 2 — authentication and app shell
+
+- [ ] First-run owner bootstrap (possible only while no user exists); sign-in; sign-out
+- [ ] Passwords hashed with a memory-hard function; login attempts rate-limited
+- [ ] Every API route requires a token except health, bootstrap and login; covered by a test
+- [ ] Token remembered through `safeStorage`; expired token returns to sign-in
+- [ ] Navigation (Overview, Projects, Tasks, Costs, Documents, Settings)
+- [ ] Light/dark theme with follow-system, remembered; Hungarian labels complete
+- [ ] `@bdg/contracts` shared schemas
+
+### 3 — projects and backup
+
+- [ ] Project create/edit/archive/list + search; detail view with key facts and budget
+- [ ] Project switcher and recently opened projects
+- [ ] Roles owner/editor/viewer enforced in the API; a non-member gets 404; integration tests
+- [ ] Empty/loading/error states and confirmation dialogs
+- [ ] Backup (`pg_dump`) and restore scripts, verified by a restore drill, documented in README
+
+### 4 — planning and tasks
+
+- [ ] Stage management (ordered, planned period) per project
+- [ ] Task CRUD: title, description, status, priority, dates, deadline, estimated effort
+      (hours), planned cost, checklist
+- [ ] Assignee is a project member or a contractor (ADR-0002); contractor CRUD
+- [ ] List view with filters; overdue tasks highlighted
+
+### 5 — board, milestones, activity
+
+- [ ] Kanban board (Teendő / Folyamatban / Blokkolva / Kész); moving cards works by keyboard too
+- [ ] Milestones with target dates and completion
+- [ ] Dependencies displayed with violation warnings; cycles rejected
+- [ ] Activity history records what changed and when; comments on tasks
+- [ ] Overview: upcoming deadlines, overdue work, recent activity
+
+### 6 — costs and time
+
+- [ ] Cost entries typed estimate/commitment/payment; payments link to commitments (ADR-0003)
+- [ ] Categories (anyag, munkadíj, engedély, szállítás, egyéb), vendor/contractor, task link
+- [ ] Project currency (HUF default) and tax (ÁFA) settings; amounts as integers
+- [ ] Overview cards + variance summaries: planned vs committed vs paid, per task/stage/category
+- [ ] Actual effort capture; task/stage progress and milestone completion
+- [ ] Cost API with integration tests covering the variance math
+
+### 7 — documents and export
+
+- [ ] Attach files to projects/tasks/costs: name, type, size, upload date, note
+- [ ] File access checks project membership
+- [ ] Files stored on a Docker volume, safe filename handling, size/format limits, deletion rules
+- [ ] Open/download from the client; searchable document list
+- [ ] Export project data (JSON + CSV)
+- [ ] Backup/restore extended to cover stored files; storage survives container replacement
+
+### 8 — polish and first release
+
+- [ ] Search and filtering across tasks/costs/documents
+- [ ] Keyboard navigation, visible focus, contrast review
+- [ ] Electron Forge packaging for the owner's platform; versioning documented
+- [ ] Dogfooding pass with a real renovation example; found issues fixed
