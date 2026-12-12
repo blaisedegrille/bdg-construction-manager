@@ -19,7 +19,7 @@ const OPAQUE = new Set([
   'commitmentId',
 ]);
 /** Covered by another field, or not chosen by the user. */
-const IGNORED = new Set(['assignee', 'completedAt', 'taskId', 'contractorId', 'settled']);
+const IGNORED = new Set(['assignee', 'completedAt', 'taskId', 'contractorId', 'costEntryId', 'settled']);
 
 /** Lists what differs between two API representations of the same record. */
 export function diff<T extends object>(before: T, after: T): ActivityChange[] {

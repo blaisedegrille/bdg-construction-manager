@@ -28,3 +28,11 @@ export const formatDateTime = (instant: string) =>
 
 export const formatNumber = (value: number) =>
   new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 2 }).format(value);
+
+export function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kilobytes = bytes / 1024;
+  return kilobytes < 1024
+    ? `${formatNumber(Math.round(kilobytes))} KB`
+    : `${formatNumber(Math.round(kilobytes / 102.4) / 10)} MB`;
+}

@@ -8,5 +8,7 @@ interface Window {
       save(token: string): Promise<boolean>;
       clear(): Promise<void>;
     };
+    /** Opens a copy in the default application; false when the system has none for the type. */
+    openDocument(filename: string, content: ArrayBuffer): Promise<boolean>;
   };
 }

@@ -7,5 +7,6 @@ import { TasksService } from './tasks.service.js';
 @Module({
   controllers: [StagesController, TasksController, MilestonesController],
   providers: [StagesService, TasksService, MilestonesService],
+  exports: [StagesService, TasksService, MilestonesService],
 })
 export class PlanningModule {}

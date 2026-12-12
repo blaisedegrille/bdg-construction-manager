@@ -3,9 +3,9 @@ import { AuthGate } from './auth/AuthGate';
 import { ConnectionGate } from './ConnectionGate';
 import { ContractorsPage } from './contractors/ContractorsPage';
 import { CostsPage } from './costs/CostsPage';
+import { DocumentsPage } from './documents/DocumentsPage';
 import { AppLayout } from './layout/AppLayout';
 import { OverviewPage } from './overview/OverviewPage';
-import { ComingSoonPage } from './pages/ComingSoonPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TaskPage } from './planning/TaskPage';
 import { TasksPage } from './planning/TasksPage';
@@ -36,7 +36,12 @@ export function App() {
                 path="costs"
                 element={<RequireProject>{(project) => <CostsPage project={project} />}</RequireProject>}
               />
-              <Route path="documents" element={<ComingSoonPage page="documents" />} />
+              <Route
+                path="documents"
+                element={
+                  <RequireProject>{(project) => <DocumentsPage project={project} />}</RequireProject>
+                }
+              />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

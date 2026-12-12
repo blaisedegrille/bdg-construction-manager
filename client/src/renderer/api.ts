@@ -14,11 +14,11 @@ import {
 } from '@reduxjs/toolkit/query/react';
 import { type AuthState, signedOut } from './auth/authSlice';
 
-const apiOrigin = window.bdg?.apiOrigin ?? 'http://localhost:3000';
+export const apiUrl = `${window.bdg?.apiOrigin ?? 'http://localhost:3000'}/api`;
 const tokenOf = (state: unknown) => (state as { auth: AuthState }).auth.token;
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: `${apiOrigin}/api`,
+  baseUrl: apiUrl,
   timeout: 10_000,
   prepareHeaders: (headers, { getState }) => {
     const token = tokenOf(getState());
@@ -44,7 +44,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 
 export const api = createApi({
   reducerPath: 'api',
-  tagTypes: ['Project', 'Stage', 'Task', 'Contractor', 'Milestone', 'Comment', 'Activity', 'Cost', 'Time'],
+  tagTypes: ['Project', 'Stage', 'Task', 'Contractor', 'Milestone', 'Comment', 'Activity', 'Cost', 'Time', 'Document'],
   baseQuery,
   endpoints: (build) => ({
     health: build.query<{ status: 'ok' }, void>({ query: () => 'health' }),

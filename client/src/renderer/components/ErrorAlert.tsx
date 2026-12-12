@@ -8,6 +8,9 @@ function errorKey(error: unknown) {
   const { status, data } = error as { status?: unknown; data?: { code?: string } };
   const code = errorCodes.find((known) => known === data?.code);
   if (code) return `errors.${code}` as const;
+  if (data?.code === 'CANNOT_OPEN') return 'errors.CANNOT_OPEN';
+  // The upload limit is enforced before the API can attach its own code.
+  if (status === 413) return 'errors.FILE_TOO_LARGE';
   return status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR'
     ? 'errors.UNREACHABLE'
     : 'errors.UNKNOWN';

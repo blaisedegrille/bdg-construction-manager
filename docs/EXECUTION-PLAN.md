@@ -48,7 +48,8 @@ Additional standing decisions from planning (not big enough for an ADR):
 - Effort unit: hours (decimal allowed).
 - Task dependencies in MVP: display + warn on violation, no auto-scheduling.
 - Tasks store **planned** cost only; actuals derive from cost entries (see ADR-0003).
-- File storage: Docker volume (not S3) for the first release.
+- File storage: `server/data/files` on the host (not S3) for the first release. The API runs on
+  the host, and `docker compose down -v` cannot delete it there.
 - Backups: manual on-demand `pg_dump` + documented restore; weekly reminder is enough.
 - Spreadsheet import: not in MVP.
 - Networking: API and Postgres bind to `127.0.0.1`. Postgres uses host port **5433** (5432 is
