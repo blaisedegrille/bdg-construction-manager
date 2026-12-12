@@ -18,6 +18,10 @@ export function installFormErrors() {
           return i18next.t(issue.input == null ? 'validation.required' : 'validation.invalid');
         case 'invalid_format':
           return i18next.t(issue.format === 'email' ? 'validation.email' : 'validation.invalid');
+        case 'custom':
+          return i18next.t(
+            issue.params?.key === 'dateOrder' ? 'validation.dateOrder' : 'validation.invalid',
+          );
         default:
           return i18next.t('validation.invalid');
       }

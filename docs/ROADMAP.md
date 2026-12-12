@@ -8,7 +8,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | 0 | `feat/00-agentic-infra` | Plan, decision records, skills | done |
 | 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | done |
 | 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | done |
-| 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | pending |
+| 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | done |
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | pending |
 | 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | pending |
 | 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | pending |
@@ -48,13 +48,13 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] Light/dark theme with follow-system, remembered; Hungarian labels complete
 - [x] `@bdg/contracts` shared schemas
 
-### 3 — projects and backup
+### 3 — projects and backup — done
 
-- [ ] Project create/edit/archive/list + search; detail view with key facts and budget
-- [ ] Project switcher and recently opened projects
-- [ ] Roles owner/editor/viewer enforced in the API; a non-member gets 404; integration tests
-- [ ] Empty/loading/error states and confirmation dialogs
-- [ ] Backup (`pg_dump`) and restore scripts, verified by a restore drill, documented in README
+- [x] Project create/edit/archive/list + search; detail view with key facts and budget
+- [x] Project switcher and recently opened projects
+- [x] Roles owner/editor/viewer enforced in the API; a non-member gets 404; integration tests
+- [x] Empty/loading/error states and confirmation dialogs
+- [x] Backup (`pg_dump`) and restore scripts, verified by a restore drill, documented in README
 
 ### 4 — planning and tasks
 

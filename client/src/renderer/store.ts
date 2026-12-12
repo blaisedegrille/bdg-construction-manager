@@ -1,6 +1,12 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 import { api } from './api';
 import { authReducer, signedIn, signedOut } from './auth/authSlice';
+import {
+  activeProjectReducer,
+  loadRecentProjects,
+  projectOpened,
+  saveRecentProjects,
+} from './projects/activeProjectSlice';
 
 export function createStore(token: string | null = null) {
   const listeners = createListenerMiddleware();
@@ -19,11 +25,19 @@ export function createStore(token: string | null = null) {
     },
   });
 
+  listeners.startListening({
+    actionCreator: projectOpened,
+    effect: (_, { getState }) =>
+      saveRecentProjects(
+        (getState() as { activeProject: ReturnType<typeof activeProjectReducer> }).activeProject,
+      ),
+  });
+
   return configureStore({
-    reducer: { [api.reducerPath]: api.reducer, auth: authReducer },
+    reducer: { [api.reducerPath]: api.reducer, auth: authReducer, activeProject: activeProjectReducer },
     middleware: (getDefault) =>
       getDefault().prepend(listeners.middleware).concat(api.middleware),
-    preloadedState: { auth: { token } },
+    preloadedState: { auth: { token }, activeProject: loadRecentProjects() },
   });
 }
 

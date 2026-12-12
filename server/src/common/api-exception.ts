@@ -8,6 +8,7 @@ const statuses: Record<ErrorCode, number> = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   ALREADY_BOOTSTRAPPED: 409,
+  PROJECT_ARCHIVED: 409,
   TOO_MANY_ATTEMPTS: 429,
 };
 

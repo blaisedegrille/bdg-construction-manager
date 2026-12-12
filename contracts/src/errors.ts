@@ -7,6 +7,7 @@ export const errorCodes = [
   'ALREADY_BOOTSTRAPPED',
   'FORBIDDEN',
   'NOT_FOUND',
+  'PROJECT_ARCHIVED',
 ] as const;
 
 export type ErrorCode = (typeof errorCodes)[number];
