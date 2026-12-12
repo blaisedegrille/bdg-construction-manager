@@ -1,5 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import type { ChecklistItem, Task, TaskInput, TaskStatus } from '@bdg/contracts';
+import type {
+  ActivityAction,
+  ActivityChange,
+  ChecklistItem,
+  Comment,
+  Task,
+  TaskInput,
+  TaskStatus,
+} from '@bdg/contracts';
+import { ActivityService, diff } from '../activity/activity.service.js';
 import { ApiException } from '../common/api-exception.js';
 import { fromDate, toDate } from '../common/dates.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -9,6 +18,7 @@ import { ProjectAccess } from '../projects/project-access.service.js';
 const include = {
   member: { select: { user: { select: { displayName: true } } } },
   contractor: { select: { name: true } },
+  prerequisites: { select: { prerequisiteId: true }, orderBy: { prerequisiteId: 'asc' } },
 } satisfies Prisma.TaskInclude;
 type TaskRow = Prisma.TaskGetPayload<{ include: typeof include }>;
 
@@ -23,6 +33,7 @@ const toResponse = (row: TaskRow): Task => ({
     ? `member:${row.memberId}`
     : row.contractorId && `contractor:${row.contractorId}`,
   assigneeName: row.member?.user.displayName ?? row.contractor?.name ?? null,
+  prerequisiteIds: row.prerequisites.map(({ prerequisiteId }) => prerequisiteId),
   startDate: fromDate(row.startDate),
   dueDate: fromDate(row.dueDate),
   estimatedHours: row.estimatedHours?.toNumber() ?? null,
@@ -36,6 +47,7 @@ export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: ProjectAccess,
+    private readonly activity: ActivityService,
   ) {}
 
   async list(userId: string, projectId: string): Promise<Task[]> {
@@ -51,47 +63,144 @@ export class TasksService {
   async create(userId: string, projectId: string, input: TaskInput): Promise<Task> {
     await this.access.canEdit(userId, projectId);
     const data = await this.toRow(projectId, input);
-    return toResponse(
-      await this.prisma.task.create({
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.task.create({
         data: { ...data, projectId, completedAt: completion(input.status) },
         include,
-      }),
-    );
+      });
+      await this.record(tx, userId, row, 'CREATED');
+      return toResponse(row);
+    });
   }
 
   async update(userId: string, projectId: string, id: string, input: TaskInput): Promise<Task> {
     await this.access.canEdit(userId, projectId);
-    const current = await this.find(projectId, id);
-    const data = await this.toRow(projectId, input);
-    return toResponse(
-      await this.prisma.task.update({
-        where: { id },
-        data: { ...data, completedAt: completion(input.status, current.completedAt) },
-        include,
-      }),
-    );
+    return this.change(userId, projectId, id, await this.toRow(projectId, input));
   }
 
   async setStatus(userId: string, projectId: string, id: string, status: TaskStatus): Promise<Task> {
     await this.access.canEdit(userId, projectId);
-    const current = await this.find(projectId, id);
-    return toResponse(
-      await this.prisma.task.update({
-        where: { id },
-        data: { status, completedAt: completion(status, current.completedAt) },
-        include,
-      }),
-    );
+    return this.change(userId, projectId, id, { status });
   }
 
   async remove(userId: string, projectId: string, id: string): Promise<void> {
     await this.access.canEdit(userId, projectId);
-    await this.find(projectId, id);
-    await this.prisma.task.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      const row = await this.find(tx, projectId, id);
+      await tx.task.delete({ where: { id } });
+      await this.record(tx, userId, row, 'DELETED');
+    });
   }
 
-  private async find(projectId: string, id: string): Promise<TaskRow> {
-    const row = await this.prisma.task.findFirst({ where: { id, projectId }, include });
+  async setDependencies(
+    userId: string,
+    projectId: string,
+    id: string,
+    prerequisiteIds: string[],
+  ): Promise<Task> {
+    await this.access.canEdit(userId, projectId);
+    const wanted = new Set(prerequisiteIds);
+    return this.prisma.$transaction(async (tx) => {
+      // Two concurrent edits could each be fine alone and form a cycle together.
+      await tx.$queryRaw`SELECT 1 FROM "Project" WHERE id = ${projectId}::uuid FOR UPDATE`;
+      const before = await this.find(tx, projectId, id);
+      const tasks = await tx.task.findMany({
+        where: { projectId },
+        select: { id: true, prerequisites: { select: { prerequisiteId: true } } },
+      });
+      const graph = new Map(
+        tasks.map((task) => [task.id, task.prerequisites.map((p) => p.prerequisiteId)]),
+      );
+      if ([...wanted].some((other) => !graph.has(other))) throw new ApiException('INVALID_REFERENCE');
+      if (dependsOn(graph, wanted, id)) throw new ApiException('DEPENDENCY_CYCLE');
+
+      await tx.taskDependency.deleteMany({ where: { taskId: id } });
+      await tx.taskDependency.createMany({
+        data: [...wanted].map((prerequisiteId) => ({ taskId: id, prerequisiteId })),
+      });
+      const row = await this.find(tx, projectId, id);
+      await this.record(tx, userId, row, 'UPDATED', diff(toResponse(before), toResponse(row)));
+      return toResponse(row);
+    });
+  }
+
+  async comments(userId: string, projectId: string, taskId: string): Promise<Comment[]> {
+    await this.access.canView(userId, projectId);
+    await this.find(this.prisma, projectId, taskId);
+    const rows = await this.prisma.comment.findMany({
+      where: { taskId },
+      include: { user: { select: { displayName: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      body: row.body,
+      authorName: row.user.displayName,
+      createdAt: row.createdAt.toISOString(),
+      own: row.userId === userId,
+    }));
+  }
+
+  async addComment(userId: string, projectId: string, taskId: string, body: string): Promise<void> {
+    await this.access.canEdit(userId, projectId);
+    await this.prisma.$transaction(async (tx) => {
+      const row = await this.find(tx, projectId, taskId);
+      await tx.comment.create({ data: { taskId, userId, body } });
+      await this.record(tx, userId, row, 'COMMENTED');
+    });
+  }
+
+  /** Only the author can delete a comment. */
+  async removeComment(userId: string, projectId: string, taskId: string, id: string) {
+    await this.access.canEdit(userId, projectId);
+    const { count } = await this.prisma.comment.deleteMany({
+      where: { id, userId, task: { id: taskId, projectId } },
+    });
+    if (count === 0) throw new ApiException('NOT_FOUND');
+  }
+
+  private change(
+    userId: string,
+    projectId: string,
+    id: string,
+    data: Prisma.TaskUncheckedUpdateInput & { status: TaskStatus },
+  ): Promise<Task> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await this.find(tx, projectId, id);
+      const row = await tx.task.update({
+        where: { id },
+        data: { ...data, completedAt: completion(data.status, before.completedAt) },
+        include,
+      });
+      await this.record(tx, userId, row, 'UPDATED', diff(toResponse(before), toResponse(row)));
+      return toResponse(row);
+    });
+  }
+
+  private record(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    { projectId, id, title }: TaskRow,
+    action: ActivityAction,
+    changes?: ActivityChange[],
+  ) {
+    return this.activity.record(tx, {
+      projectId,
+      userId,
+      entity: 'TASK',
+      entityId: id,
+      label: title,
+      action,
+      changes,
+    });
+  }
+
+  private async find(
+    tx: Prisma.TransactionClient,
+    projectId: string,
+    id: string,
+  ): Promise<TaskRow> {
+    const row = await tx.task.findFirst({ where: { id, projectId }, include });
     if (!row) throw new ApiException('NOT_FOUND');
     return row;
   }
@@ -120,3 +229,14 @@ export class TasksService {
 /** Keeps the original completion time when a finished task is edited. */
 const completion = (status: TaskStatus, previous: Date | null = null) =>
   status === 'DONE' ? (previous ?? new Date()) : null;
+
+/** Whether `target` is among `start` or anything they depend on, directly or not. */
+function dependsOn(graph: Map<string, string[]>, start: Iterable<string>, target: string): boolean {
+  const seen = new Set(start);
+  for (const id of seen) {
+    if (id === target) return true;
+    // A Set's iteration also visits entries added while it runs.
+    for (const next of graph.get(id) ?? []) seen.add(next);
+  }
+  return false;
+}

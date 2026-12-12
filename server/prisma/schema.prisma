@@ -32,6 +32,8 @@ model User {
   updatedAt       DateTime        @updatedAt @db.Timestamptz
   createdProjects Project[]
   memberships     ProjectMember[]
+  activities      Activity[]
+  comments        Comment[]
 }
 
 model Project {
@@ -55,6 +57,8 @@ model Project {
   members     ProjectMember[]
   stages      Stage[]
   tasks       Task[]
+  milestones  Milestone[]
+  activities  Activity[]
 }
 
 model ProjectMember {
@@ -113,28 +117,83 @@ model Stage {
 
 /// CHECK constraint Task_single_assignee: memberId and contractorId are never both set (ADR-0002).
 model Task {
-  id             String         @id @default(uuid(7)) @db.Uuid
-  projectId      String         @db.Uuid
-  stageId        String?        @db.Uuid
+  id             String           @id @default(uuid(7)) @db.Uuid
+  projectId      String           @db.Uuid
+  stageId        String?          @db.Uuid
   title          String
   description    String?
-  status         TaskStatus     @default(TODO)
-  priority       TaskPriority   @default(NORMAL)
-  memberId       String?        @db.Uuid
-  contractorId   String?        @db.Uuid
-  startDate      DateTime?      @db.Date
-  dueDate        DateTime?      @db.Date
-  estimatedHours Decimal?       @db.Decimal(7, 2)
+  status         TaskStatus       @default(TODO)
+  priority       TaskPriority     @default(NORMAL)
+  memberId       String?          @db.Uuid
+  contractorId   String?          @db.Uuid
+  startDate      DateTime?        @db.Date
+  dueDate        DateTime?        @db.Date
+  estimatedHours Decimal?         @db.Decimal(7, 2)
   plannedCost    Int?
   /// [{ text, done }], validated by the API and always written as a whole.
-  checklist      Json           @default("[]")
-  completedAt    DateTime?      @db.Timestamptz
-  createdAt      DateTime       @default(now()) @db.Timestamptz
-  updatedAt      DateTime       @updatedAt @db.Timestamptz
-  project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  stage          Stage?         @relation(fields: [stageId], references: [id], onDelete: SetNull)
-  member         ProjectMember? @relation(fields: [memberId], references: [id], onDelete: SetNull)
-  contractor     Contractor?    @relation(fields: [contractorId], references: [id], onDelete: Restrict)
+  checklist      Json             @default("[]")
+  completedAt    DateTime?        @db.Timestamptz
+  createdAt      DateTime         @default(now()) @db.Timestamptz
+  updatedAt      DateTime         @updatedAt @db.Timestamptz
+  project        Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage          Stage?           @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  member         ProjectMember?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  contractor     Contractor?      @relation(fields: [contractorId], references: [id], onDelete: Restrict)
+  comments       Comment[]
+  prerequisites  TaskDependency[] @relation("dependent")
+  dependents     TaskDependency[] @relation("prerequisite")
 
   @@index([projectId])
+}
+
+model Milestone {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  projectId   String    @db.Uuid
+  name        String
+  note        String?
+  targetDate  DateTime  @db.Date
+  completedAt DateTime? @db.Timestamptz
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, targetDate])
+}
+
+/// `task` cannot start before `prerequisite` is done. The API keeps the graph free of cycles.
+model TaskDependency {
+  taskId         String @db.Uuid
+  prerequisiteId String @db.Uuid
+  task           Task   @relation("dependent", fields: [taskId], references: [id], onDelete: Cascade)
+  prerequisite   Task   @relation("prerequisite", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, prerequisiteId])
+  @@index([prerequisiteId])
+}
+
+model Comment {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  taskId    String   @db.Uuid
+  userId    String   @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+}
+
+/// Append-only history. `entity` and `action` are text so that new kinds need no migration.
+model Activity {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  projectId String   @db.Uuid
+  userId    String   @db.Uuid
+  entity    String
+  entityId  String   @db.Uuid
+  label     String
+  action    String
+  changes   Json     @default("[]")
+  createdAt DateTime @default(now()) @db.Timestamptz
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, createdAt])
 }

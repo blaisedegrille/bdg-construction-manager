@@ -10,7 +10,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | done |
 | 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | done |
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | done |
-| 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | pending |
+| 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | done |
 | 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | pending |
 | 7 | `feat/07-documents` | Attachments, file storage, export | pending |
 | 8 | `feat/08-polish-release` | Search/filters, keyboard/contrast, packaging, versioning | pending |
@@ -64,13 +64,13 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] Assignee is a project member or a contractor (ADR-0002); contractor CRUD
 - [x] List view with filters; overdue tasks highlighted
 
-### 5 — board, milestones, activity
+### 5 — board, milestones, activity — done
 
-- [ ] Kanban board (Teendő / Folyamatban / Blokkolva / Kész); moving cards works by keyboard too
-- [ ] Milestones with target dates and completion
-- [ ] Dependencies displayed with violation warnings; cycles rejected
-- [ ] Activity history records what changed and when; comments on tasks
-- [ ] Overview: upcoming deadlines, overdue work, recent activity
+- [x] Kanban board (Teendő / Folyamatban / Blokkolva / Kész); moving cards works by keyboard too
+- [x] Milestones with target dates and completion
+- [x] Dependencies displayed with violation warnings; cycles rejected
+- [x] Activity history records what changed and when; comments on tasks
+- [x] Overview: upcoming deadlines, overdue work, recent activity
 
 ### 6 — costs and time
 

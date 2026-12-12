@@ -62,5 +62,6 @@ export type TaskStatusInput = z.output<typeof taskStatusSchema>;
 export interface Task extends TaskInput {
   id: string;
   assigneeName: string | null;
+  prerequisiteIds: string[];
   completedAt: string | null;
 }

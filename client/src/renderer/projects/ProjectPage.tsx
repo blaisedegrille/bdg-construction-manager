@@ -12,8 +12,11 @@ import { ErrorAlert } from '../components/ErrorAlert';
 import { Facts } from '../components/Facts';
 import { Loading } from '../components/Loading';
 import { PageHeader } from '../components/PageHeader';
+import { Section } from '../components/Section';
 import { formatMoney, formatPeriod } from '../format';
 import { useAppDispatch } from '../hooks';
+import { ActivityList } from '../overview/ActivityList';
+import { useProjectActivityQuery } from '../overview/overviewApi';
 import { projectOpened } from './activeProjectSlice';
 import { ProjectDialog } from './ProjectDialog';
 import {
@@ -29,6 +32,7 @@ export function ProjectPage() {
   const dispatch = useAppDispatch();
   const { currentData: project, error, refetch } = useProjectQuery(id);
   const { currentData: members } = useProjectMembersQuery(id);
+  const { currentData: activity } = useProjectActivityQuery(id);
   const [setArchived, archiving] = useSetProjectArchivedMutation();
   const [dialog, setDialog] = useState<'edit' | 'archive' | null>(null);
 
@@ -98,6 +102,9 @@ export function ProjectPage() {
             <Typography sx={{ mt: 2, whiteSpace: 'pre-wrap' }}>{project.description}</Typography>
           )}
         </Paper>
+        <Section title={t('activity.title')}>
+          {activity ? <ActivityList items={activity} /> : <Loading />}
+        </Section>
       </Stack>
       {dialog === 'edit' && <ProjectDialog project={project} onClose={() => setDialog(null)} />}
       {dialog === 'archive' && (

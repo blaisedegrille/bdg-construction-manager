@@ -1,6 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import {
+  type CommentInput,
+  commentSchema,
   type CurrentUser,
+  type DependenciesInput,
+  dependenciesSchema,
+  type MilestoneInput,
+  milestoneSchema,
   type StageInput,
   type StageOrder,
   stageOrderSchema,
@@ -12,6 +18,7 @@ import {
 } from '@bdg/contracts';
 import { User } from '../auth/auth.guard.js';
 import { uuid, ZodPipe } from '../common/zod.pipe.js';
+import { MilestonesService } from './milestones.service.js';
 import { StagesService } from './stages.service.js';
 import { TasksService } from './tasks.service.js';
 
@@ -110,5 +117,85 @@ export class TasksController {
     @Param('id', uuid) id: string,
   ) {
     return this.tasks.remove(user.id, projectId, id);
+  }
+
+  @Put(':id/dependencies')
+  setDependencies(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+    @Body(new ZodPipe(dependenciesSchema)) { prerequisiteIds }: DependenciesInput,
+  ) {
+    return this.tasks.setDependencies(user.id, projectId, id, prerequisiteIds);
+  }
+
+  @Get(':id/comments')
+  comments(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+  ) {
+    return this.tasks.comments(user.id, projectId, id);
+  }
+
+  @HttpCode(204)
+  @Post(':id/comments')
+  addComment(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+    @Body(new ZodPipe(commentSchema)) { body }: CommentInput,
+  ) {
+    return this.tasks.addComment(user.id, projectId, id, body);
+  }
+
+  @HttpCode(204)
+  @Delete(':id/comments/:commentId')
+  removeComment(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+    @Param('commentId', uuid) commentId: string,
+  ) {
+    return this.tasks.removeComment(user.id, projectId, id, commentId);
+  }
+}
+
+@Controller('projects/:projectId/milestones')
+export class MilestonesController {
+  constructor(private readonly milestones: MilestonesService) {}
+
+  @Get()
+  list(@User() user: CurrentUser, @Param('projectId', uuid) projectId: string) {
+    return this.milestones.list(user.id, projectId);
+  }
+
+  @Post()
+  create(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Body(new ZodPipe(milestoneSchema)) input: MilestoneInput,
+  ) {
+    return this.milestones.create(user.id, projectId, input);
+  }
+
+  @Put(':id')
+  update(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+    @Body(new ZodPipe(milestoneSchema)) input: MilestoneInput,
+  ) {
+    return this.milestones.update(user.id, projectId, id, input);
+  }
+
+  @HttpCode(204)
+  @Delete(':id')
+  remove(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+  ) {
+    return this.milestones.remove(user.id, projectId, id);
   }
 }

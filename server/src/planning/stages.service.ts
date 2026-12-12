@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { Stage, StageInput, StageOrder } from '@bdg/contracts';
+import type { ActivityAction, ActivityChange, Stage, StageInput, StageOrder } from '@bdg/contracts';
+import { ActivityService, diff } from '../activity/activity.service.js';
 import { ApiException } from '../common/api-exception.js';
 import { fromDate, toDate } from '../common/dates.js';
-import type { Stage as StageRow } from '../generated/prisma/client.js';
+import type { Prisma, Stage as StageRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectAccess } from '../projects/project-access.service.js';
 
@@ -23,6 +24,7 @@ export class StagesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: ProjectAccess,
+    private readonly activity: ActivityService,
   ) {}
 
   async list(userId: string, projectId: string): Promise<Stage[]> {
@@ -36,31 +38,36 @@ export class StagesService {
 
   async create(userId: string, projectId: string, input: StageInput): Promise<Stage> {
     await this.access.canEdit(userId, projectId);
-    const { _max } = await this.prisma.stage.aggregate({
-      where: { projectId },
-      _max: { position: true },
+    return this.prisma.$transaction(async (tx) => {
+      const { _max } = await tx.stage.aggregate({ where: { projectId }, _max: { position: true } });
+      const position = (_max.position ?? -1) + 1;
+      const row = await tx.stage.create({ data: { ...toRow(input), projectId, position } });
+      await this.record(tx, userId, row, 'CREATED');
+      return toResponse(row);
     });
-    const position = (_max.position ?? -1) + 1;
-    return toResponse(
-      await this.prisma.stage.create({ data: { ...toRow(input), projectId, position } }),
-    );
   }
 
   async update(userId: string, projectId: string, id: string, input: StageInput): Promise<Stage> {
     await this.access.canEdit(userId, projectId);
-    const [row] = await this.prisma.stage.updateManyAndReturn({
-      where: { id, projectId },
-      data: toRow(input),
+    return this.prisma.$transaction(async (tx) => {
+      const before = await tx.stage.findFirst({ where: { id, projectId } });
+      if (!before) throw new ApiException('NOT_FOUND');
+      const row = await tx.stage.update({ where: { id }, data: toRow(input) });
+      const after = toResponse(row);
+      await this.record(tx, userId, row, 'UPDATED', diff(toResponse(before), after));
+      return after;
     });
-    if (!row) throw new ApiException('NOT_FOUND');
-    return toResponse(row);
   }
 
   /** Tasks of a deleted stage stay in the project without a stage. */
   async remove(userId: string, projectId: string, id: string): Promise<void> {
     await this.access.canEdit(userId, projectId);
-    const { count } = await this.prisma.stage.deleteMany({ where: { id, projectId } });
-    if (count === 0) throw new ApiException('NOT_FOUND');
+    await this.prisma.$transaction(async (tx) => {
+      const row = await tx.stage.findFirst({ where: { id, projectId } });
+      if (!row) throw new ApiException('NOT_FOUND');
+      await tx.stage.delete({ where: { id } });
+      await this.record(tx, userId, row, 'DELETED');
+    });
   }
 
   async reorder(userId: string, projectId: string, { ids }: StageOrder): Promise<Stage[]> {
@@ -74,5 +81,23 @@ export class StagesService {
       ids.map((id, position) => this.prisma.stage.update({ where: { id }, data: { position } })),
     );
     return this.list(userId, projectId);
+  }
+
+  private record(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    { projectId, id, name }: StageRow,
+    action: ActivityAction,
+    changes?: ActivityChange[],
+  ) {
+    return this.activity.record(tx, {
+      projectId,
+      userId,
+      entity: 'STAGE',
+      entityId: id,
+      label: name,
+      action,
+      changes,
+    });
   }
 }

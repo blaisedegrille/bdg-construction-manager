@@ -19,6 +19,7 @@ beforeEach(() => {
     'GET /api/auth/status': [200, { bootstrapped: true }],
     'GET /api/auth/me': [200, user],
     'GET /api/projects': [200, []],
+    'GET /api/overview': [200, { projects: [], overdue: [], upcoming: [], activity: [] }],
   };
   vi.stubGlobal('bdg', { apiOrigin: 'http://localhost:3000', credentials });
   vi.stubGlobal(

@@ -10,6 +10,7 @@ const statuses: Record<ErrorCode, number> = {
   NOT_FOUND: 404,
   ALREADY_BOOTSTRAPPED: 409,
   PROJECT_ARCHIVED: 409,
+  DEPENDENCY_CYCLE: 409,
   TOO_MANY_ATTEMPTS: 429,
 };
 
