@@ -1,0 +1,14 @@
+*
+!package.json
+!pnpm-workspace.yaml
+!pnpm-lock.yaml
+!tsconfig.base.json
+!contracts
+!server
+**/node_modules
+**/dist
+**/out
+**/.env*
+server/data
+server/src/generated
+server/.*

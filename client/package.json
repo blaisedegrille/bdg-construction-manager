@@ -4,16 +4,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "desktopName": "bdg-construction-manager.desktop",
   "main": ".vite/build/main.cjs",
   "scripts": {
     "dev": "electron-forge start",
     "build": "electron-forge package",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "make": "electron-forge make"
   },
   "devDependencies": {
     "@bdg/contracts": "workspace:*",
     "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/maker-deb": "^8.0.1",
     "@electron-forge/plugin-fuses": "^8.0.1",
     "@electron-forge/plugin-vite": "^8.0.1",
     "@electron-forge/shared-types": "^8.0.1",
@@ -43,5 +46,7 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "zod": "^4.6.7"
-  }
+  },
+  "author": "BDG",
+  "homepage": "https://github.com/blaisedegrille/bdg-construction-manager"
 }
