@@ -25,7 +25,7 @@ export function ConnectionGate({ children }: { children: ReactNode }) {
       severity="error"
       action={
         <Button color="inherit" disabled={isFetching} onClick={() => void refetch()}>
-          {t('connection.retry')}
+          {t('common.retry')}
         </Button>
       }
     >

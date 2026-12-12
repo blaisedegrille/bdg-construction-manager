@@ -1,14 +1,28 @@
-import Typography from '@mui/material/Typography';
-import { useTranslation } from 'react-i18next';
+import { HashRouter, Navigate, Route, Routes } from 'react-router';
+import { AuthGate } from './auth/AuthGate';
 import { ConnectionGate } from './ConnectionGate';
+import { AppLayout } from './layout/AppLayout';
+import { ComingSoonPage } from './pages/ComingSoonPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 export function App() {
-  const { t } = useTranslation();
   return (
     <ConnectionGate>
-      <Typography variant="h4" component="h1" sx={{ p: 4 }}>
-        {t('app.title')}
-      </Typography>
+      <AuthGate>
+        <HashRouter>
+          <Routes>
+            <Route element={<AppLayout />}>
+              <Route index element={<ComingSoonPage page="overview" />} />
+              <Route path="projects" element={<ComingSoonPage page="projects" />} />
+              <Route path="tasks" element={<ComingSoonPage page="tasks" />} />
+              <Route path="costs" element={<ComingSoonPage page="costs" />} />
+              <Route path="documents" element={<ComingSoonPage page="documents" />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </AuthGate>
     </ConnectionGate>
   );
 }

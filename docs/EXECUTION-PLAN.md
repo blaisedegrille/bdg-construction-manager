@@ -44,7 +44,7 @@ Authoritative records in `docs/decisions/`:
 Additional standing decisions from planning (not big enough for an ADR):
 
 - Merge strategy: squash-merge after green CI + clean reviewer pass, then continue.
-- Auth: JWT; first-run bootstraps the single owner account; client remembers credentials.
+- Auth: JWT, valid for 30 days, signed with a secret generated on first start; first-run bootstraps the single owner account; client remembers credentials.
 - Effort unit: hours (decimal allowed).
 - Task dependencies in MVP: display + warn on violation, no auto-scheduling.
 - Tasks store **planned** cost only; actuals derive from cost entries (see ADR-0003).
