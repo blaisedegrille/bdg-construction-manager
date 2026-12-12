@@ -44,7 +44,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> =
 
 export const api = createApi({
   reducerPath: 'api',
-  tagTypes: ['Project', 'Stage', 'Task', 'Contractor', 'Milestone', 'Comment', 'Activity'],
+  tagTypes: ['Project', 'Stage', 'Task', 'Contractor', 'Milestone', 'Comment', 'Activity', 'Cost', 'Time'],
   baseQuery,
   endpoints: (build) => ({
     health: build.query<{ status: 'ok' }, void>({ query: () => 'health' }),

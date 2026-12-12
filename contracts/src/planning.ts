@@ -63,5 +63,7 @@ export interface Task extends TaskInput {
   id: string;
   assigneeName: string | null;
   prerequisiteIds: string[];
+  /** Sum of the task's time entries. */
+  actualHours: number;
   completedAt: string | null;
 }

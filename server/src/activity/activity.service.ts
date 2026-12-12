@@ -10,9 +10,16 @@ const include = {
 } satisfies Prisma.ActivityInclude;
 
 /** Recorded without values: too long, structured, or an id that means nothing to a reader. */
-const OPAQUE = new Set(['description', 'note', 'checklist', 'stageId', 'prerequisiteIds']);
+const OPAQUE = new Set([
+  'description',
+  'note',
+  'checklist',
+  'stageId',
+  'prerequisiteIds',
+  'commitmentId',
+]);
 /** Covered by another field, or not chosen by the user. */
-const IGNORED = new Set(['assignee', 'completedAt']);
+const IGNORED = new Set(['assignee', 'completedAt', 'taskId', 'contractorId', 'settled']);
 
 /** Lists what differs between two API representations of the same record. */
 export function diff<T extends object>(before: T, after: T): ActivityChange[] {

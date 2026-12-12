@@ -24,6 +24,7 @@ const toResponse = (row: ProjectRow, role: ProjectRole): Project => ({
   startDate: fromDate(row.startDate),
   endDate: fromDate(row.endDate),
   budget: row.budget,
+  vatPercent: row.vatPercent,
   currency: row.currency,
   archivedAt: row.archivedAt?.toISOString() ?? null,
   role,

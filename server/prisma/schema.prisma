@@ -34,6 +34,7 @@ model User {
   memberships     ProjectMember[]
   activities      Activity[]
   comments        Comment[]
+  timeEntries     TimeEntry[]
 }
 
 model Project {
@@ -59,6 +60,8 @@ model Project {
   tasks       Task[]
   milestones  Milestone[]
   activities  Activity[]
+  vatPercent  Int             @default(27)
+  costEntries CostEntry[]
 }
 
 model ProjectMember {
@@ -77,16 +80,17 @@ model ProjectMember {
 
 /// A tradesperson or company without a login, shared across projects (ADR-0002).
 model Contractor {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  name      String
-  trade     String?
-  phone     String?
-  email     String?
-  note      String?
-  active    Boolean  @default(true)
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
-  tasks     Task[]
+  id          String      @id @default(uuid(7)) @db.Uuid
+  name        String
+  trade       String?
+  phone       String?
+  email       String?
+  note        String?
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now()) @db.Timestamptz
+  updatedAt   DateTime    @updatedAt @db.Timestamptz
+  tasks       Task[]
+  costEntries CostEntry[]
 }
 
 enum TaskStatus {
@@ -142,6 +146,8 @@ model Task {
   comments       Comment[]
   prerequisites  TaskDependency[] @relation("dependent")
   dependents     TaskDependency[] @relation("prerequisite")
+  costEntries    CostEntry[]
+  timeEntries    TimeEntry[]
 
   @@index([projectId])
 }
@@ -196,4 +202,59 @@ model Activity {
   user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([projectId, createdAt])
+}
+
+enum CostType {
+  ESTIMATE
+  COMMITMENT
+  PAYMENT
+}
+
+enum CostCategory {
+  MATERIAL
+  LABOR
+  PERMIT
+  DELIVERY
+  OTHER
+}
+
+/// CHECK constraint CostEntry_commitment_link: only payments link to a commitment (ADR-0003).
+model CostEntry {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  projectId    String       @db.Uuid
+  type         CostType
+  category     CostCategory
+  name         String
+  /// Gross, integer in the currency's minor unit.
+  amount       Int
+  date         DateTime     @db.Date
+  taskId       String?      @db.Uuid
+  contractorId String?      @db.Uuid
+  vendor       String?
+  note         String?
+  commitmentId String?      @db.Uuid
+  createdAt    DateTime     @default(now()) @db.Timestamptz
+  updatedAt    DateTime     @updatedAt @db.Timestamptz
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task         Task?        @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  contractor   Contractor?  @relation(fields: [contractorId], references: [id], onDelete: Restrict)
+  commitment   CostEntry?   @relation("settlement", fields: [commitmentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payments     CostEntry[]  @relation("settlement")
+
+  @@index([projectId, date])
+  @@index([taskId])
+  @@index([commitmentId])
+}
+
+model TimeEntry {
+  id     String   @id @default(uuid(7)) @db.Uuid
+  taskId String   @db.Uuid
+  userId String   @db.Uuid
+  date   DateTime @db.Date
+  hours  Decimal  @db.Decimal(7, 2)
+  note   String?
+  task   Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([taskId])
 }

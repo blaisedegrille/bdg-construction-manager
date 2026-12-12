@@ -32,7 +32,7 @@ export interface Comment {
   own: boolean;
 }
 
-export const activityEntities = ['PROJECT', 'STAGE', 'TASK', 'MILESTONE'] as const;
+export const activityEntities = ['PROJECT', 'STAGE', 'TASK', 'MILESTONE', 'COST'] as const;
 export type ActivityEntity = (typeof activityEntities)[number];
 export const activityActions = [
   'CREATED',

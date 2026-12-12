@@ -4,6 +4,8 @@ import Typography from '@mui/material/Typography';
 import {
   type Activity,
   type ActivityChange,
+  costCategories,
+  costTypes,
   projectStatuses,
   taskPriorities,
   taskStatuses,
@@ -23,13 +25,17 @@ function formatValue(t: TFunction, field: string, value: ActivityChange['to'], c
   if (typeof value === 'number') {
     return MONEY.includes(field) ? formatMoney(value, currency) : formatNumber(value);
   }
-  if (field.endsWith('Date')) return formatDate(value);
+  if (field === 'date' || field.endsWith('Date')) return formatDate(value);
   const taskStatus = taskStatuses.find((status) => status === value);
   const projectStatus = projectStatuses.find((status) => status === value);
   const priority = taskPriorities.find((candidate) => candidate === value);
   if (field === 'status' && taskStatus) return t(`tasks.statuses.${taskStatus}`);
   if (field === 'status' && projectStatus) return t(`projects.statuses.${projectStatus}`);
   if (field === 'priority' && priority) return t(`tasks.priorities.${priority}`);
+  const costType = costTypes.find((type) => type === value);
+  const category = costCategories.find((candidate) => candidate === value);
+  if (field === 'type' && costType) return t(`costs.types.${costType}`);
+  if (field === 'category' && category) return t(`costs.categories.${category}`);
   return value;
 }
 
