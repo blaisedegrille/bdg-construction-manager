@@ -11,7 +11,7 @@
     "setup": "pnpm install && pnpm db:up && pnpm --filter @bdg/server db:deploy",
     "db:up": "docker compose up -d --wait",
     "backup": "scripts/backup.sh",
-    "dev": "pnpm contracts && pnpm --parallel --stream --filter @bdg/contracts --filter @bdg/server --filter @bdg/client dev",
+    "dev": "pnpm contracts && pnpm db:up && pnpm --filter @bdg/server db:deploy && pnpm --parallel --stream --filter @bdg/contracts --filter @bdg/server --filter @bdg/client dev",
     "lint": "eslint .",
     "typecheck": "pnpm contracts && pnpm -r typecheck",
     "build": "pnpm -r build",

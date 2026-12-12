@@ -1,8 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.js';
+import { ContractorsController } from './contractors/contractors.controller.js';
 import { HealthController } from './health/health.controller.js';
+import { PlanningModule } from './planning/planning.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 
-@Module({ imports: [PrismaModule, AuthModule, ProjectsModule], controllers: [HealthController] })
+@Module({
+  imports: [PrismaModule, AuthModule, ProjectsModule, PlanningModule],
+  controllers: [HealthController, ContractorsController],
+})
 export class AppModule {}

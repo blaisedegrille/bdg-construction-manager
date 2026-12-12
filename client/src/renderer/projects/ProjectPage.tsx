@@ -1,5 +1,4 @@
 import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
@@ -10,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ErrorAlert } from '../components/ErrorAlert';
+import { Facts } from '../components/Facts';
 import { Loading } from '../components/Loading';
 import { PageHeader } from '../components/PageHeader';
 import { formatMoney, formatPeriod } from '../format';
@@ -40,7 +40,7 @@ export function ProjectPage() {
   if (error) return <ErrorAlert error={error} onRetry={() => void refetch()} />;
   if (!project) return <Loading />;
 
-  const facts = [
+  const facts: [string, string][] = [
     [t('projects.type'), project.type ?? '–'],
     [t('projects.location'), project.location ?? '–'],
     [t('projects.period'), formatPeriod(project.startDate, project.endDate)],
@@ -93,21 +93,7 @@ export function ProjectPage() {
         )}
         <ErrorAlert error={archiving.error} />
         <Paper variant="outlined" sx={{ p: 2 }}>
-          <Box
-            component="dl"
-            sx={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: 1, columnGap: 3, m: 0 }}
-          >
-            {facts.map(([label, value]) => (
-              <Box key={label} sx={{ display: 'contents' }}>
-                <Typography component="dt" color="text.secondary">
-                  {label}
-                </Typography>
-                <Typography component="dd" sx={{ m: 0 }}>
-                  {value}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
+          <Facts items={facts} />
           {project.description && (
             <Typography sx={{ mt: 2, whiteSpace: 'pre-wrap' }}>{project.description}</Typography>
           )}

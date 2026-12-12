@@ -7,6 +7,7 @@ export const errorCodes = [
   'ALREADY_BOOTSTRAPPED',
   'FORBIDDEN',
   'NOT_FOUND',
+  'INVALID_REFERENCE',
   'PROJECT_ARCHIVED',
 ] as const;
 
