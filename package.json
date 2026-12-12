@@ -11,12 +11,15 @@
     "setup": "pnpm install && pnpm db:up && pnpm --filter @bdg/server db:deploy",
     "db:up": "docker compose up -d --wait",
     "backup": "scripts/backup.sh",
-    "dev": "pnpm contracts && pnpm db:up && pnpm --filter @bdg/server db:deploy && pnpm --parallel --stream --filter @bdg/contracts --filter @bdg/server --filter @bdg/client dev",
+    "dev": "pnpm app:stop && pnpm contracts && pnpm db:up && pnpm --filter @bdg/server db:deploy && pnpm --parallel --stream --filter @bdg/contracts --filter @bdg/server --filter @bdg/client dev",
     "lint": "eslint .",
     "typecheck": "pnpm contracts && pnpm -r typecheck",
     "build": "pnpm -r build",
     "test": "pnpm contracts && pnpm -r test",
-    "contracts": "pnpm --filter @bdg/contracts build"
+    "contracts": "pnpm --filter @bdg/contracts build",
+    "app:start": "mkdir -p server/data && docker compose --profile app up -d --build --wait",
+    "app:stop": "docker compose --profile app stop api",
+    "package:deb": "pnpm contracts && pnpm --filter @bdg/client make"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

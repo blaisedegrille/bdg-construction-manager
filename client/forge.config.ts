@@ -1,4 +1,5 @@
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { MakerDeb } from '@electron-forge/maker-deb';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import type { ForgeConfig } from '@electron-forge/shared-types';
@@ -10,8 +11,20 @@ const config: ForgeConfig = {
     name: 'bdg-construction-manager',
     executableName: 'bdg-construction-manager',
   },
-  // Installers (makers) are added in feat/08.
-  makers: [],
+  makers: [
+    new MakerDeb({
+      options: {
+        name: 'bdg-construction-manager',
+        bin: 'bdg-construction-manager',
+        productName: 'BDG Felújításkezelő',
+        genericName: 'Felújításkezelő',
+        maintainer: 'BDG',
+        section: 'misc',
+        categories: ['Office'],
+        icon: 'assets/icon.png',
+      },
+    }),
+  ],
   plugins: [
     new VitePlugin({
       build: [

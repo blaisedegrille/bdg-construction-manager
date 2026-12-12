@@ -13,7 +13,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | done |
 | 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | done |
 | 7 | `feat/07-documents` | Attachments, file storage, export | done |
-| 8 | `feat/08-polish-release` | Search/filters, keyboard/contrast, packaging, versioning | pending |
+| 8 | `feat/08-polish-release` | Search/filters, keyboard/contrast, packaging, versioning | in-progress |
 
 ## Acceptance criteria
 
@@ -95,5 +95,6 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 
 - [ ] Search and filtering across tasks/costs/documents
 - [ ] Keyboard navigation, visible focus, contrast review
-- [ ] Electron Forge packaging for the owner's platform; versioning documented
+- [x] Debian package; API as a background container (`pnpm app:start`)
+- [ ] Versioning documented
 - [ ] Dogfooding pass with a real renovation example; found issues fixed
