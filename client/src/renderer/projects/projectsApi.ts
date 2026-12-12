@@ -17,18 +17,18 @@ const projectsApi = api.injectEndpoints({
     }),
     createProject: build.mutation<Project, ProjectInput>({
       query: (body) => ({ url: 'projects', method: 'POST', body }),
-      invalidatesTags: ['Project'],
+      invalidatesTags: ['Project', 'Activity'],
     }),
     updateProject: build.mutation<Project, { id: string; input: ProjectInput }>({
       query: ({ id, input }) => ({ url: `projects/${id}`, method: 'PUT', body: input }),
-      invalidatesTags: ['Project'],
+      invalidatesTags: ['Project', 'Activity'],
     }),
     setProjectArchived: build.mutation<Project, { id: string; archived: boolean }>({
       query: ({ id, archived }) => ({
         url: `projects/${id}/${archived ? 'archive' : 'unarchive'}`,
         method: 'POST',
       }),
-      invalidatesTags: ['Project'],
+      invalidatesTags: ['Project', 'Activity'],
     }),
   }),
 });

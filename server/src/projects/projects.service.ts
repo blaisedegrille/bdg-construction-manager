@@ -1,13 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  ActivityAction,
+  ActivityChange,
   Project,
   ProjectInput,
   ProjectMember,
   ProjectQuery,
   ProjectRole,
 } from '@bdg/contracts';
+import { ActivityService, diff } from '../activity/activity.service.js';
 import { fromDate, toDate } from '../common/dates.js';
-import type { Project as ProjectRow } from '../generated/prisma/client.js';
+import type { Prisma, Project as ProjectRow } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectAccess } from './project-access.service.js';
 
@@ -37,6 +40,7 @@ export class ProjectsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: ProjectAccess,
+    private readonly activity: ActivityService,
   ) {}
 
   async list(userId: string, { q, archived }: ProjectQuery): Promise<Project[]> {
@@ -69,27 +73,40 @@ export class ProjectsService {
   }
 
   async create(userId: string, input: ProjectInput): Promise<Project> {
-    const row = await this.prisma.project.create({
-      data: {
-        ...toRow(input),
-        createdById: userId,
-        members: { create: { userId, role: 'OWNER' } },
-      },
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.project.create({
+        data: {
+          ...toRow(input),
+          createdById: userId,
+          members: { create: { userId, role: 'OWNER' } },
+        },
+      });
+      await this.record(tx, userId, row, 'CREATED');
+      return toResponse(row, 'OWNER');
     });
-    return toResponse(row, 'OWNER');
   }
 
   async update(userId: string, id: string, input: ProjectInput): Promise<Project> {
     await this.access.canEdit(userId, id);
-    await this.prisma.project.update({ where: { id }, data: toRow(input) });
-    return this.get(userId, id);
+    const before = await this.get(userId, id);
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.project.update({ where: { id }, data: toRow(input) });
+      const after = toResponse(row, before.role);
+      await this.record(tx, userId, row, 'UPDATED', diff(before, after));
+      return after;
+    });
   }
 
   async setArchived(userId: string, id: string, archived: boolean): Promise<Project> {
     await this.access.isOwner(userId, id);
-    const archivedAt = archived ? new Date() : null;
-    await this.prisma.project.update({ where: { id }, data: { archivedAt } });
-    return this.get(userId, id);
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.project.update({
+        where: { id },
+        data: { archivedAt: archived ? new Date() : null },
+      });
+      await this.record(tx, userId, row, archived ? 'ARCHIVED' : 'UNARCHIVED');
+      return toResponse(row, 'OWNER');
+    });
   }
 
   async members(userId: string, projectId: string): Promise<ProjectMember[]> {
@@ -100,5 +117,23 @@ export class ProjectsService {
       orderBy: { createdAt: 'asc' },
     });
     return rows.map(({ id, role, user }) => ({ id, role, displayName: user.displayName }));
+  }
+
+  private record(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    row: ProjectRow,
+    action: ActivityAction,
+    changes?: ActivityChange[],
+  ) {
+    return this.activity.record(tx, {
+      projectId: row.id,
+      userId,
+      entity: 'PROJECT',
+      entityId: row.id,
+      label: row.name,
+      action,
+      changes,
+    });
   }
 }

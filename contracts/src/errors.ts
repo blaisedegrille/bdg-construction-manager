@@ -9,6 +9,7 @@ export const errorCodes = [
   'NOT_FOUND',
   'INVALID_REFERENCE',
   'PROJECT_ARCHIVED',
+  'DEPENDENCY_CYCLE',
 ] as const;
 
 export type ErrorCode = (typeof errorCodes)[number];

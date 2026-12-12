@@ -3,6 +3,7 @@ import { AuthGate } from './auth/AuthGate';
 import { ConnectionGate } from './ConnectionGate';
 import { ContractorsPage } from './contractors/ContractorsPage';
 import { AppLayout } from './layout/AppLayout';
+import { OverviewPage } from './overview/OverviewPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TaskPage } from './planning/TaskPage';
@@ -18,7 +19,7 @@ export function App() {
         <HashRouter>
           <Routes>
             <Route element={<AppLayout />}>
-              <Route index element={<ComingSoonPage page="overview" />} />
+              <Route index element={<OverviewPage />} />
               <Route path="projects" element={<ProjectsPage />} />
               <Route path="projects/:id" element={<ProjectPage />} />
               <Route

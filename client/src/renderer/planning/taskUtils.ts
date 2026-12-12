@@ -34,3 +34,23 @@ export function filterTasks(tasks: Task[], filter: TaskFilter): Task[] {
       (!filter.overdueOnly || isOverdue(task)),
   );
 }
+
+export interface DependencyWarning {
+  key: 'unfinishedPrerequisite' | 'startsBeforePrerequisite';
+  title: string;
+}
+
+/** Dependencies only warn; they never move dates or block a status change. */
+export function dependencyWarnings(task: Task, tasks: Task[]): DependencyWarning[] {
+  return task.prerequisiteIds.flatMap((id): DependencyWarning[] => {
+    const prerequisite = tasks.find((other) => other.id === id);
+    if (!prerequisite || prerequisite.status === 'DONE') return [];
+    if (task.status === 'IN_PROGRESS' || task.status === 'DONE') {
+      return [{ key: 'unfinishedPrerequisite', title: prerequisite.title }];
+    }
+    if (task.startDate && prerequisite.dueDate && task.startDate < prerequisite.dueDate) {
+      return [{ key: 'startsBeforePrerequisite', title: prerequisite.title }];
+    }
+    return [];
+  });
+}

@@ -16,6 +16,8 @@ import { Section } from '../components/Section';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '../format';
 import { canEdit } from '../projects/useActiveProject';
 import { Checklist } from './Checklist';
+import { Comments } from './Comments';
+import { Dependencies } from './Dependencies';
 import { DueDate } from './DueDate';
 import {
   useDeleteTaskMutation,
@@ -116,6 +118,8 @@ export function TaskPage({ project }: { project: Project }) {
           )}
         </Section>
         <Checklist projectId={project.id} task={task} editable={editable} />
+        <Dependencies projectId={project.id} task={task} tasks={tasks} editable={editable} />
+        <Comments key={task.id} projectId={project.id} taskId={task.id} editable={editable} />
       </Stack>
       {dialog === 'edit' && (
         <TaskDialog project={project} task={task} onClose={() => setDialog(null)} />
