@@ -10,4 +10,6 @@ contextBridge.exposeInMainWorld('bdg', {
     save: (token: string) => ipcRenderer.invoke('credentials:save', token),
     clear: () => ipcRenderer.invoke('credentials:clear'),
   },
+  openDocument: (filename: string, content: ArrayBuffer) =>
+    ipcRenderer.invoke('documents:open', { filename, content }),
 });

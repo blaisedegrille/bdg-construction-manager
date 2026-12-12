@@ -2,6 +2,8 @@ import { app, BrowserWindow, net, protocol, session } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { registerCredentialIpc } from './credentials';
+import { clearOpenedDocuments, openDocument } from './documents';
+import { ipcFor } from './ipc';
 import { buildCsp, parseApiOrigin } from './security';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
@@ -74,7 +76,10 @@ void app.whenReady().then(() => {
     serveRenderer();
   }
 
-  registerCredentialIpc(apiOrigin, devServerUrl ? new URL(devServerUrl).origin : APP_ORIGIN);
+  const handle = ipcFor(devServerUrl ? new URL(devServerUrl).origin : APP_ORIGIN);
+  registerCredentialIpc(apiOrigin, handle);
+  handle('documents:open', openDocument);
+  void clearOpenedDocuments();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

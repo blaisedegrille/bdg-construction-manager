@@ -12,7 +12,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | done |
 | 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | done |
 | 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | done |
-| 7 | `feat/07-documents` | Attachments, file storage, export | pending |
+| 7 | `feat/07-documents` | Attachments, file storage, export | done |
 | 8 | `feat/08-polish-release` | Search/filters, keyboard/contrast, packaging, versioning | pending |
 
 ## Acceptance criteria
@@ -82,14 +82,14 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] Actual effort capture; task/stage progress and milestone completion
 - [x] Cost API with integration tests covering the variance math
 
-### 7 — documents and export
+### 7 — documents and export — done
 
-- [ ] Attach files to projects/tasks/costs: name, type, size, upload date, note
-- [ ] File access checks project membership
-- [ ] Files stored on a Docker volume, safe filename handling, size/format limits, deletion rules
-- [ ] Open/download from the client; searchable document list
-- [ ] Export project data (JSON + CSV)
-- [ ] Backup/restore extended to cover stored files; storage survives container replacement
+- [x] Attach files to projects/tasks/costs: name, type, size, upload date, note
+- [x] File access checks project membership
+- [x] Files stored in `server/data/files`, safe filename handling, size/format limits, deletion rules
+- [x] Open/download from the client; searchable document list
+- [x] Export project data (JSON + CSV)
+- [x] Backup/restore extended to cover stored files; storage survives container replacement
 
 ### 8 — polish and first release
 

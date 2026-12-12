@@ -40,16 +40,18 @@ takes effect when the database volume is first created.
 
 ## Your data
 
-All project data is in the Docker volume `bdg-construction-manager_postgres-data`. Stopping the
-stack with `docker compose down` keeps it. **`docker compose down -v` deletes it permanently.**
+- Projects, tasks and costs: Docker volume `bdg-construction-manager_postgres-data`. Stopping the
+  stack with `docker compose down` keeps it. **`docker compose down -v` deletes it permanently.**
+- Uploaded documents: `server/data/files`.
 
 ### Backup and restore
 
 ```sh
-pnpm backup                         # writes backups/bdg-DATE-TIME.dump
-scripts/restore.sh backups/FILE     # replaces the database; asks first
+pnpm backup                                  # writes backups/bdg-DATE-TIME/
+scripts/restore.sh backups/bdg-DATE-TIME     # replaces everything; asks first
 ```
 
-Back up weekly and before every update, and keep copies on another disk: `backups/` is on the
-same computer as the database. Stop the API before restoring. Restoring first saves the current
-state, and leaves the database unchanged if the backup turns out to be damaged.
+A backup holds the database and the uploaded documents. Back up weekly and before every update,
+and keep copies on another disk: `backups/` is on the same computer as the data. Stop the API
+before restoring. Restoring first saves the current state, and changes nothing if the backup
+turns out to be damaged.

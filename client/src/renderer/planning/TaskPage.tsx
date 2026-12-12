@@ -15,6 +15,7 @@ import { PageHeader } from '../components/PageHeader';
 import { Section } from '../components/Section';
 import { TaskCosts } from '../costs/TaskCosts';
 import { TimeEntries } from '../costs/TimeEntries';
+import { TaskDocuments } from '../documents/TaskDocuments';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '../format';
 import { canEdit } from '../projects/useActiveProject';
 import { Checklist } from './Checklist';
@@ -123,6 +124,7 @@ export function TaskPage({ project }: { project: Project }) {
         <Dependencies projectId={project.id} task={task} tasks={tasks} editable={editable} />
         <TimeEntries projectId={project.id} task={task} editable={editable} />
         <TaskCosts project={project} taskId={task.id} />
+        <TaskDocuments project={project} taskId={task.id} />
         <Comments key={task.id} projectId={project.id} taskId={task.id} editable={editable} />
       </Stack>
       {dialog === 'edit' && (

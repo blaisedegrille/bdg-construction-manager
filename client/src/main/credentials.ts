@@ -1,6 +1,7 @@
-import { app, ipcMain, safeStorage, type IpcMainInvokeEvent } from 'electron';
+import { app, safeStorage } from 'electron';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { ipcFor } from './ipc';
 
 const file = () => path.join(app.getPath('userData'), 'credentials.bin');
 
@@ -13,14 +14,7 @@ function canEncrypt(): boolean {
 }
 
 /** Keeps the session token encrypted by the operating system, tied to the API that issued it. */
-export function registerCredentialIpc(apiOrigin: string, rendererOrigin: string) {
-  const handle = (channel: string, handler: (argument: unknown) => Promise<unknown>) =>
-    ipcMain.handle(channel, (event: IpcMainInvokeEvent, argument: unknown) => {
-      const url = event.senderFrame?.url;
-      if (!url?.startsWith(`${rendererOrigin}/`)) throw new Error('Unexpected IPC sender');
-      return handler(argument);
-    });
-
+export function registerCredentialIpc(apiOrigin: string, handle: ReturnType<typeof ipcFor>) {
   handle('credentials:load', async () => {
     if (!canEncrypt()) return null;
     try {

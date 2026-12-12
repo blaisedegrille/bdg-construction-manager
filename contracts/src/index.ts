@@ -5,3 +5,4 @@ export * from './contractors.js';
 export * from './planning.js';
 export * from './activity.js';
 export * from './costs.js';
+export * from './documents.js';

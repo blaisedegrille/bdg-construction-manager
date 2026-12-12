@@ -18,6 +18,7 @@ import { useAppDispatch } from '../hooks';
 import { ActivityList } from '../overview/ActivityList';
 import { useProjectActivityQuery } from '../overview/overviewApi';
 import { projectOpened } from './activeProjectSlice';
+import { ExportMenu } from './ExportMenu';
 import { ProjectDialog } from './ProjectDialog';
 import {
   useProjectMembersQuery,
@@ -65,6 +66,7 @@ export function ProjectPage() {
         actions={
           <>
             <Chip label={t(`projects.statuses.${project.status}`)} />
+            <ExportMenu project={project} />
             {canEdit(project) && (
               <Button variant="outlined" onClick={() => setDialog('edit')}>
                 {t('common.edit')}

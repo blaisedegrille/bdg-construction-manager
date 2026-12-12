@@ -16,7 +16,6 @@ export const hu = {
     send: 'Küldés',
     yes: 'Igen',
     no: 'Nem',
-    comingSoon: 'Ez a rész még készül.',
   },
   connection: {
     connecting: 'Kapcsolódás a kiszolgálóhoz…',
@@ -36,6 +35,9 @@ export const hu = {
     COMMITMENT_HAS_PAYMENTS:
       'Ehhez a vállaláshoz már tartozik kifizetés, ezért nem törölhető, és a típusa sem módosítható.',
     DEPENDENCY_CYCLE: 'Ez körkörös függőséget okozna a feladatok között.',
+    FILE_TYPE: 'Ez a fájltípus nem tölthető fel.',
+    FILE_TOO_LARGE: 'A fájl túl nagy. A legnagyobb megengedett méret 50 MB.',
+    CANNOT_OPEN: 'Nincs olyan alkalmazás, amely megnyitná ezt a fájlt. Mentsd el inkább.',
     NOT_FOUND: 'A keresett elem nem található.',
     UNREACHABLE: 'A kiszolgáló nem érhető el.',
     UNKNOWN: 'Váratlan hiba történt. Próbáld újra.',
@@ -87,6 +89,13 @@ export const hu = {
     select: 'Projekt',
     selectFirst: 'Válassz vagy hozz létre egy projektet.',
     goToProjects: 'Projektek megnyitása',
+    export: 'Exportálás',
+    exports: {
+      costs: 'Költségek táblázatba (CSV)',
+      tasks: 'Feladatok táblázatba (CSV)',
+      all: 'Minden adat (JSON)',
+    },
+    exportNames: { costs: 'költségek', tasks: 'feladatok', all: 'adatok' },
     archive: 'Archiválás',
     unarchive: 'Visszaállítás',
     archiveTitle: 'Archiválod a projektet?',
@@ -209,7 +218,7 @@ export const hu = {
   activity: {
     title: 'Előzmények',
     empty: 'Még nem történt semmi.',
-    entities: { PROJECT: 'projekt', STAGE: 'szakasz', TASK: 'feladat', MILESTONE: 'mérföldkő', COST: 'költség' },
+    entities: { PROJECT: 'projekt', STAGE: 'szakasz', TASK: 'feladat', MILESTONE: 'mérföldkő', COST: 'költség', DOCUMENT: 'dokumentum' },
     actions: {
       CREATED: 'létrehozva',
       UPDATED: 'módosítva',
@@ -248,6 +257,7 @@ export const hu = {
       contractorName: 'kivitelező',
       taskTitle: 'feladat',
       commitmentId: 'kapcsolt vállalás',
+      costName: 'költség',
     },
   },
   costs: {
@@ -308,5 +318,21 @@ export const hu = {
     date: 'Nap',
     hours: 'Idő',
     note: 'Megjegyzés',
+  },
+  documents: {
+    upload: 'Feltöltés',
+    choose: 'Válassz fájlokat, vagy húzd ide őket',
+    chooseFirst: 'Előbb válassz legalább egy fájlt.',
+    empty: 'Még nincs dokumentum. Tölts fel árajánlatot, számlát, szerződést vagy fényképet.',
+    search: 'Keresés a dokumentumok között',
+    filename: 'Fájl',
+    related: 'Kapcsolódik',
+    size: 'Méret',
+    uploaded: 'Feltöltve',
+    cost: 'Költség',
+    note: 'Megjegyzés',
+    save: 'Mentés másként',
+    deleteTitle: 'Törlöd a dokumentumot?',
+    deleteBody: 'A(z) „{{name}}” fájl véglegesen törlődik.',
   },
 };
