@@ -1,0 +1,15 @@
+/** Machine-readable error codes; the client translates them. */
+export const errorCodes = [
+  'VALIDATION',
+  'UNAUTHENTICATED',
+  'INVALID_CREDENTIALS',
+  'TOO_MANY_ATTEMPTS',
+  'ALREADY_BOOTSTRAPPED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+] as const;
+
+export type ErrorCode = (typeof errorCodes)[number];
+export interface ApiError {
+  code: ErrorCode;
+}

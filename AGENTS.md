@@ -34,6 +34,7 @@ The code lands in `feat/01-scaffolding`. Layout:
 ```
 client/    @bdg/client  — Electron (Forge) + Vite + React + MUI + Redux Toolkit/RTK Query
 server/    @bdg/server  — NestJS + Prisma + Zod validation
+contracts/ @bdg/contracts — Zod schemas and response types shared by client and server
 docs/      execution plan, roadmap, ADRs
 plan/      original concept documents (untouched)
 ```

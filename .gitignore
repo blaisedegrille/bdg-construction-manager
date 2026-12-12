@@ -10,3 +10,4 @@ out/
 server/src/generated/
 backups/
 .claude/settings.local.json
+server/data/

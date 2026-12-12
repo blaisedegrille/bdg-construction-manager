@@ -1,6 +1,7 @@
 import { app, BrowserWindow, net, protocol, session } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { registerCredentialIpc } from './credentials';
 import { buildCsp, parseApiOrigin } from './security';
 
 declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string | undefined;
@@ -10,6 +11,9 @@ const APP_ORIGIN = 'app://bdg';
 const devServerUrl = MAIN_WINDOW_VITE_DEV_SERVER_URL;
 const apiOrigin = parseApiOrigin(process.env.BDG_API_URL);
 const csp = buildCsp(apiOrigin, devServerUrl);
+
+// Date fields and other native controls follow the UI language.
+app.commandLine.appendSwitch('lang', 'hu');
 
 // A custom scheme gives the packaged app a real origin for CORS and CSP; file:// has none.
 protocol.registerSchemesAsPrivileged([
@@ -68,6 +72,7 @@ void app.whenReady().then(() => {
     serveRenderer();
   }
 
+  registerCredentialIpc(apiOrigin, devServerUrl ? new URL(devServerUrl).origin : APP_ORIGIN);
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

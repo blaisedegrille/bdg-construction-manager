@@ -10,9 +10,13 @@ import './i18n';
 import { createStore } from './store';
 import { theme } from './theme';
 
+const savedToken = (await window.bdg?.credentials.load()) ?? null;
+
+const store = createStore(savedToken);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Provider store={createStore()}>
+    <Provider store={store}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <App />

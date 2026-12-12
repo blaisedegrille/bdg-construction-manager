@@ -7,7 +7,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 |---|--------|--------------|--------|
 | 0 | `feat/00-agentic-infra` | Plan, decision records, skills | done |
 | 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | done |
-| 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | pending |
+| 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | done |
 | 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | pending |
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | pending |
 | 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | pending |
@@ -38,15 +38,15 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
       Postgres service) green
 - [x] README quickstart: full stack from one documented command sequence
 
-### 2 — authentication and app shell
+### 2 — authentication and app shell — done
 
-- [ ] First-run owner bootstrap (possible only while no user exists); sign-in; sign-out
-- [ ] Passwords hashed with a memory-hard function; login attempts rate-limited
-- [ ] Every API route requires a token except health, bootstrap and login; covered by a test
-- [ ] Token remembered through `safeStorage`; expired token returns to sign-in
-- [ ] Navigation (Overview, Projects, Tasks, Costs, Documents, Settings)
-- [ ] Light/dark theme with follow-system, remembered; Hungarian labels complete
-- [ ] `@bdg/contracts` shared schemas
+- [x] First-run owner bootstrap (possible only while no user exists); sign-in; sign-out
+- [x] Passwords hashed with a memory-hard function; login attempts rate-limited
+- [x] Every API route requires a token except health, bootstrap and login; covered by a test
+- [x] Token remembered through `safeStorage`; expired token returns to sign-in
+- [x] Navigation (Overview, Projects, Tasks, Costs, Documents, Settings)
+- [x] Light/dark theme with follow-system, remembered; Hungarian labels complete
+- [x] `@bdg/contracts` shared schemas
 
 ### 3 — projects and backup
 
