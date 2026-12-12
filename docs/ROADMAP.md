@@ -9,7 +9,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | 1 | `feat/01-scaffolding` | Monorepo, Electron client shell, NestJS+Prisma API, Docker Compose, CI | done |
 | 2 | `feat/02-auth-shell` | Owner bootstrap, sign-in, app shell, navigation, themes | done |
 | 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | done |
-| 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | pending |
+| 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | done |
 | 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | pending |
 | 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | pending |
 | 7 | `feat/07-documents` | Attachments, file storage, export | pending |
@@ -56,13 +56,13 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] Empty/loading/error states and confirmation dialogs
 - [x] Backup (`pg_dump`) and restore scripts, verified by a restore drill, documented in README
 
-### 4 — planning and tasks
+### 4 — planning and tasks — done
 
-- [ ] Stage management (ordered, planned period) per project
-- [ ] Task CRUD: title, description, status, priority, dates, deadline, estimated effort
+- [x] Stage management (ordered, planned period) per project
+- [x] Task CRUD: title, description, status, priority, dates, deadline, estimated effort
       (hours), planned cost, checklist
-- [ ] Assignee is a project member or a contractor (ADR-0002); contractor CRUD
-- [ ] List view with filters; overdue tasks highlighted
+- [x] Assignee is a project member or a contractor (ADR-0002); contractor CRUD
+- [x] List view with filters; overdue tasks highlighted
 
 ### 5 — board, milestones, activity
 

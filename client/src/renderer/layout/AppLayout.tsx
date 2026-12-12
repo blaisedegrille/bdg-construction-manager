@@ -1,6 +1,7 @@
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import DescriptionIcon from '@mui/icons-material/Description';
+import EngineeringIcon from '@mui/icons-material/Engineering';
 import HomeWorkIcon from '@mui/icons-material/HomeWork';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PaymentsIcon from '@mui/icons-material/Payments';
@@ -29,6 +30,7 @@ const items = [
   { to: '/tasks', key: 'tasks', Icon: AssignmentIcon },
   { to: '/costs', key: 'costs', Icon: PaymentsIcon },
   { to: '/documents', key: 'documents', Icon: DescriptionIcon },
+  { to: '/contractors', key: 'contractors', Icon: EngineeringIcon },
   { to: '/settings', key: 'settings', Icon: SettingsIcon },
 ] as const;
 

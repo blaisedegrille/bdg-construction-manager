@@ -1,11 +1,15 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthGate } from './auth/AuthGate';
 import { ConnectionGate } from './ConnectionGate';
+import { ContractorsPage } from './contractors/ContractorsPage';
 import { AppLayout } from './layout/AppLayout';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { TaskPage } from './planning/TaskPage';
+import { TasksPage } from './planning/TasksPage';
 import { ProjectPage } from './projects/ProjectPage';
 import { ProjectsPage } from './projects/ProjectsPage';
+import { RequireProject } from './projects/RequireProject';
 
 export function App() {
   return (
@@ -17,7 +21,15 @@ export function App() {
               <Route index element={<ComingSoonPage page="overview" />} />
               <Route path="projects" element={<ProjectsPage />} />
               <Route path="projects/:id" element={<ProjectPage />} />
-              <Route path="tasks" element={<ComingSoonPage page="tasks" />} />
+              <Route
+                path="tasks"
+                element={<RequireProject>{(project) => <TasksPage project={project} />}</RequireProject>}
+              />
+              <Route
+                path="tasks/:taskId"
+                element={<RequireProject>{(project) => <TaskPage project={project} />}</RequireProject>}
+              />
+              <Route path="contractors" element={<ContractorsPage />} />
               <Route path="costs" element={<ComingSoonPage page="costs" />} />
               <Route path="documents" element={<ComingSoonPage page="documents" />} />
               <Route path="settings" element={<SettingsPage />} />

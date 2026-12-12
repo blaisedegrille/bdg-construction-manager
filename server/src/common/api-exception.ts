@@ -3,6 +3,7 @@ import type { ApiError, ErrorCode } from '@bdg/contracts';
 
 const statuses: Record<ErrorCode, number> = {
   VALIDATION: 400,
+  INVALID_REFERENCE: 400,
   UNAUTHENTICATED: 401,
   INVALID_CREDENTIALS: 401,
   FORBIDDEN: 403,

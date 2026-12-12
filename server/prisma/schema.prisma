@@ -53,6 +53,8 @@ model Project {
   createdAt   DateTime        @default(now()) @db.Timestamptz
   updatedAt   DateTime        @updatedAt @db.Timestamptz
   members     ProjectMember[]
+  stages      Stage[]
+  tasks       Task[]
 }
 
 model ProjectMember {
@@ -63,6 +65,7 @@ model ProjectMember {
   createdAt DateTime    @default(now()) @db.Timestamptz
   project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   user      User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tasks     Task[]
 
   @@unique([projectId, userId])
   @@index([userId])
@@ -79,4 +82,59 @@ model Contractor {
   active    Boolean  @default(true)
   createdAt DateTime @default(now()) @db.Timestamptz
   updatedAt DateTime @updatedAt @db.Timestamptz
+  tasks     Task[]
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  DONE
+}
+
+enum TaskPriority {
+  HIGH
+  NORMAL
+  LOW
+}
+
+model Stage {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  projectId String    @db.Uuid
+  name      String
+  position  Int
+  startDate DateTime? @db.Date
+  endDate   DateTime? @db.Date
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@index([projectId, position])
+}
+
+/// CHECK constraint Task_single_assignee: memberId and contractorId are never both set (ADR-0002).
+model Task {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  projectId      String         @db.Uuid
+  stageId        String?        @db.Uuid
+  title          String
+  description    String?
+  status         TaskStatus     @default(TODO)
+  priority       TaskPriority   @default(NORMAL)
+  memberId       String?        @db.Uuid
+  contractorId   String?        @db.Uuid
+  startDate      DateTime?      @db.Date
+  dueDate        DateTime?      @db.Date
+  estimatedHours Decimal?       @db.Decimal(7, 2)
+  plannedCost    Int?
+  /// [{ text, done }], validated by the API and always written as a whole.
+  checklist      Json           @default("[]")
+  completedAt    DateTime?      @db.Timestamptz
+  createdAt      DateTime       @default(now()) @db.Timestamptz
+  updatedAt      DateTime       @updatedAt @db.Timestamptz
+  project        Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stage          Stage?         @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  member         ProjectMember? @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  contractor     Contractor?    @relation(fields: [contractorId], references: [id], onDelete: Restrict)
+
+  @@index([projectId])
 }

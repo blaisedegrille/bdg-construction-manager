@@ -17,3 +17,14 @@ export const formatPeriod = (start: string | null, end: string | null) =>
   start || end
     ? `${start ? formatDate(start) : '?'} – ${end ? formatDate(end) : '?'}`
     : '–';
+
+/** Today as `YYYY-MM-DD` in the user's time zone. */
+export const today = () => new Date().toLocaleDateString('sv-SE');
+
+export const formatDateTime = (instant: string) =>
+  new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    new Date(instant),
+  );
+
+export const formatNumber = (value: number) =>
+  new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 2 }).format(value);
