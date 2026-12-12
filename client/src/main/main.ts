@@ -14,6 +14,8 @@ const csp = buildCsp(apiOrigin, devServerUrl);
 
 // Date fields and other native controls follow the UI language.
 app.commandLine.appendSwitch('lang', 'hu');
+// Linux ignores the switch and reads the environment instead.
+if (process.platform === 'linux') process.env.LANGUAGE = 'hu';
 
 // A custom scheme gives the packaged app a real origin for CORS and CSP; file:// has none.
 protocol.registerSchemesAsPrivileged([

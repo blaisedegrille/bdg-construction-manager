@@ -18,6 +18,8 @@ export const projectSchema = z
     startDate: optionalDate,
     endDate: optionalDate,
     budget: optionalAmount,
+    /** Used to show net equivalents; all amounts are entered gross. */
+    vatPercent: z.coerce.number().int().min(0).max(100).default(27),
   })
   .check(datesInOrder('startDate', 'endDate'));
 export type ProjectInput = z.output<typeof projectSchema>;

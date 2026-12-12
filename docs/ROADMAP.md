@@ -11,7 +11,7 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 | 3 | `feat/03-projects-backup` | Project CRUD/archive, roles and isolation, backup/restore scripts | done |
 | 4 | `feat/04-planning-tasks` | Stages, tasks, contractors, list view | done |
 | 5 | `feat/05-board-activity` | Kanban, milestones, dependencies, activity, comments | done |
-| 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | pending |
+| 6 | `feat/06-costs-time` | Typed cost entries, categories, variance summaries, effort tracking | done |
 | 7 | `feat/07-documents` | Attachments, file storage, export | pending |
 | 8 | `feat/08-polish-release` | Search/filters, keyboard/contrast, packaging, versioning | pending |
 
@@ -72,14 +72,15 @@ Each feature is one branch (`feat/NN-slug`) delivered as one squash-merged PR. S
 - [x] Activity history records what changed and when; comments on tasks
 - [x] Overview: upcoming deadlines, overdue work, recent activity
 
-### 6 — costs and time
+### 6 — costs and time — done
 
-- [ ] Cost entries typed estimate/commitment/payment; payments link to commitments (ADR-0003)
-- [ ] Categories (anyag, munkadíj, engedély, szállítás, egyéb), vendor/contractor, task link
-- [ ] Project currency (HUF default) and tax (ÁFA) settings; amounts as integers
-- [ ] Overview cards + variance summaries: planned vs committed vs paid, per task/stage/category
-- [ ] Actual effort capture; task/stage progress and milestone completion
-- [ ] Cost API with integration tests covering the variance math
+- [x] Cost entries typed estimate/commitment/payment; payments link to commitments (ADR-0003)
+- [x] Categories (anyag, munkadíj, engedély, szállítás, egyéb), vendor/contractor, task link
+- [x] Project VAT rate (27% default); amounts are gross integers in Forint. Choosing another
+      currency is left for after the MVP
+- [x] Overview cards + variance summaries: planned vs committed vs paid, per task/stage/category
+- [x] Actual effort capture; task/stage progress and milestone completion
+- [x] Cost API with integration tests covering the variance math
 
 ### 7 — documents and export
 

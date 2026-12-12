@@ -7,11 +7,13 @@ import type {
   Task,
   TaskInput,
   TaskStatus,
+  TimeEntry,
+  TimeEntryInput,
 } from '@bdg/contracts';
 import { ActivityService, diff } from '../activity/activity.service.js';
 import { ApiException } from '../common/api-exception.js';
 import { fromDate, toDate } from '../common/dates.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProjectAccess } from '../projects/project-access.service.js';
 
@@ -19,6 +21,7 @@ const include = {
   member: { select: { user: { select: { displayName: true } } } },
   contractor: { select: { name: true } },
   prerequisites: { select: { prerequisiteId: true }, orderBy: { prerequisiteId: 'asc' } },
+  timeEntries: { select: { hours: true } },
 } satisfies Prisma.TaskInclude;
 type TaskRow = Prisma.TaskGetPayload<{ include: typeof include }>;
 
@@ -34,6 +37,9 @@ const toResponse = (row: TaskRow): Task => ({
     : row.contractorId && `contractor:${row.contractorId}`,
   assigneeName: row.member?.user.displayName ?? row.contractor?.name ?? null,
   prerequisiteIds: row.prerequisites.map(({ prerequisiteId }) => prerequisiteId),
+  actualHours: row.timeEntries
+    .reduce((sum, { hours }) => sum.plus(hours), new Prisma.Decimal(0))
+    .toNumber(),
   startDate: fromDate(row.startDate),
   dueDate: fromDate(row.dueDate),
   estimatedHours: row.estimatedHours?.toNumber() ?? null,
@@ -157,6 +163,53 @@ export class TasksService {
       where: { id, userId, task: { id: taskId, projectId } },
     });
     if (count === 0) throw new ApiException('NOT_FOUND');
+  }
+
+  async timeEntries(userId: string, projectId: string, taskId: string): Promise<TimeEntry[]> {
+    await this.access.canView(userId, projectId);
+    await this.find(this.prisma, projectId, taskId);
+    const rows = await this.prisma.timeEntry.findMany({
+      where: { taskId },
+      include: { user: { select: { displayName: true } } },
+      orderBy: [{ date: 'desc' }, { id: 'desc' }],
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      date: fromDate(row.date),
+      hours: row.hours.toNumber(),
+      note: row.note,
+      userName: row.user.displayName,
+    }));
+  }
+
+  async addTime(userId: string, projectId: string, taskId: string, input: TimeEntryInput) {
+    await this.access.canEdit(userId, projectId);
+    await this.changeTime(userId, projectId, taskId, (tx) =>
+      tx.timeEntry.create({ data: { ...input, date: new Date(input.date), taskId, userId } }),
+    );
+  }
+
+  async removeTime(userId: string, projectId: string, taskId: string, id: string) {
+    await this.access.canEdit(userId, projectId);
+    await this.changeTime(userId, projectId, taskId, async (tx) => {
+      const { count } = await tx.timeEntry.deleteMany({ where: { id, taskId } });
+      if (count === 0) throw new ApiException('NOT_FOUND');
+    });
+  }
+
+  /** The history shows time entries as a change of the task's actual hours. */
+  private changeTime(
+    userId: string,
+    projectId: string,
+    taskId: string,
+    apply: (tx: Prisma.TransactionClient) => Promise<unknown>,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await this.find(tx, projectId, taskId);
+      await apply(tx);
+      const after = await this.find(tx, projectId, taskId);
+      await this.record(tx, userId, after, 'UPDATED', diff(toResponse(before), toResponse(after)));
+    });
   }
 
   private change(

@@ -25,7 +25,7 @@ export function ProjectDialog({ project, onClose, onSaved }: Props) {
   const [update, updating] = useUpdateProjectMutation();
   const { control, handleSubmit } = useForm<ProjectForm, unknown, ProjectInput>({
     resolver: zodResolver(projectSchema),
-    defaultValues: project ?? { name: '', status: 'PLANNING' },
+    defaultValues: project ?? { name: '', status: 'PLANNING', vatPercent: 27 },
   });
 
   const submit = handleSubmit(async (input) => {
@@ -66,13 +66,22 @@ export function ProjectDialog({ project, onClose, onSaved }: Props) {
         <FormField control={control} name="startDate" label={t('projects.startDate')} type="date" />
         <FormField control={control} name="endDate" label={t('projects.endDate')} type="date" />
       </Stack>
-      <FormField
-        control={control}
-        name="budget"
-        label={t('projects.budget')}
-        type="number"
-        suffix="Ft"
-      />
+      <Stack direction="row" sx={{ gap: 2 }}>
+        <FormField
+          control={control}
+          name="budget"
+          label={t('projects.budget')}
+          type="number"
+          suffix="Ft"
+        />
+        <FormField
+          control={control}
+          name="vatPercent"
+          label={t('projects.vatPercent')}
+          type="number"
+          suffix="%"
+        />
+      </Stack>
       <FormField
         control={control}
         name="description"

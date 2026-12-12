@@ -15,6 +15,8 @@ import {
   taskSchema,
   type TaskStatusInput,
   taskStatusSchema,
+  type TimeEntryInput,
+  timeEntrySchema,
 } from '@bdg/contracts';
 import { User } from '../auth/auth.guard.js';
 import { uuid, ZodPipe } from '../common/zod.pipe.js';
@@ -158,6 +160,37 @@ export class TasksController {
     @Param('commentId', uuid) commentId: string,
   ) {
     return this.tasks.removeComment(user.id, projectId, id, commentId);
+  }
+
+  @Get(':id/time')
+  timeEntries(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+  ) {
+    return this.tasks.timeEntries(user.id, projectId, id);
+  }
+
+  @HttpCode(204)
+  @Post(':id/time')
+  addTime(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+    @Body(new ZodPipe(timeEntrySchema)) input: TimeEntryInput,
+  ) {
+    return this.tasks.addTime(user.id, projectId, id, input);
+  }
+
+  @HttpCode(204)
+  @Delete(':id/time/:entryId')
+  removeTime(
+    @User() user: CurrentUser,
+    @Param('projectId', uuid) projectId: string,
+    @Param('id', uuid) id: string,
+    @Param('entryId', uuid) entryId: string,
+  ) {
+    return this.tasks.removeTime(user.id, projectId, id, entryId);
   }
 }
 
