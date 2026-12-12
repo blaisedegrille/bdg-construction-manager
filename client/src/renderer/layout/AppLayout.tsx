@@ -19,6 +19,7 @@ import { NavLink, Outlet } from 'react-router';
 import { useMeQuery } from '../api';
 import { signedOut } from '../auth/authSlice';
 import { useAppDispatch } from '../hooks';
+import { ProjectSwitcher } from '../projects/ProjectSwitcher';
 
 const WIDTH = 240;
 
@@ -46,6 +47,7 @@ export function AppLayout() {
           {t('app.title')}
         </Typography>
         <Divider />
+        <ProjectSwitcher />
         <List component="nav" aria-label={t('nav.label')} sx={{ flexGrow: 1 }}>
           {items.map(({ to, key, Icon }) => (
             <ListItem key={key} component="div" disablePadding>

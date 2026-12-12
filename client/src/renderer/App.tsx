@@ -4,6 +4,8 @@ import { ConnectionGate } from './ConnectionGate';
 import { AppLayout } from './layout/AppLayout';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ProjectPage } from './projects/ProjectPage';
+import { ProjectsPage } from './projects/ProjectsPage';
 
 export function App() {
   return (
@@ -13,7 +15,8 @@ export function App() {
           <Routes>
             <Route element={<AppLayout />}>
               <Route index element={<ComingSoonPage page="overview" />} />
-              <Route path="projects" element={<ComingSoonPage page="projects" />} />
+              <Route path="projects" element={<ProjectsPage />} />
+              <Route path="projects/:id" element={<ProjectPage />} />
               <Route path="tasks" element={<ComingSoonPage page="tasks" />} />
               <Route path="costs" element={<ComingSoonPage page="costs" />} />
               <Route path="documents" element={<ComingSoonPage page="documents" />} />

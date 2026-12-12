@@ -1,0 +1,19 @@
+/** Formats an integer amount in the currency's minor unit. */
+export function formatMoney(amount: number, currency: string): string {
+  const format = new Intl.NumberFormat('hu-HU', {
+    style: 'currency',
+    currency,
+    // ISO 4217 gives HUF two decimals, but fillér no longer exist.
+    ...(currency === 'HUF' && { maximumFractionDigits: 0 }),
+  });
+  return format.format(amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 0));
+}
+
+/** Formats a calendar day (`YYYY-MM-DD`) without shifting it by time zone. */
+export const formatDate = (day: string) =>
+  new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(day));
+
+export const formatPeriod = (start: string | null, end: string | null) =>
+  start || end
+    ? `${start ? formatDate(start) : '?'} – ${end ? formatDate(end) : '?'}`
+    : '–';
